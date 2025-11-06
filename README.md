@@ -1,66 +1,65 @@
+# ToDoListApp — ASP.NET Core MVC + Web API + EF Core + Identity (.NET 6)
 
-### Sharing & Collaboration
-- **Share a list** with other users
-- Roles: **Viewer** (read-only), **Editor** (edit tasks), **Owner** (full control)
-- Owner can **add/remove shares** and **change roles**
+Production-style **To-Do platform** built as two apps with a clean client–server split:
 
-### Comments & Tags
-- **Comments** on tasks (view / add / edit / delete)
-- **Tags** for tasks
-- View tags on a task
-- View all tags
-- Open a tag to see its tasks
-- Add / remove a tag on a task
+- `TodoListApp.WebApi` — ASP.NET Core **Web API** (EF Core + SQL Server, ASP.NET **Identity + JWT**)
+- `TodoListApp.WebApp` — ASP.NET Core **MVC** (Razor UI) that talks to the API via **HttpClient**
 
-### Assigned Work & Search
-- **Assigned to me** page with filters and sorting
-- Filter by completion, due range, assignee
-- Sort by due date, title, or created time
-- Paging for large sets
-- **Inline status toggle** (implemented via full **PUT** for reliability)
-- **Search**:
-- Search tasks by **title text**
-- Search by **tag**
-- Search **assigned tasks** with the same filters/sorts
-- Overdue logic applied on results pages too
+Focus: reliability (full-PUT updates), **UTC everywhere**, “**Assigned to me**” workflow, **list sharing** (Viewer/Editor/Owner), **tags**, **comments**, and **search**. Enums are serialized as **strings**.
 
 ---
 
-## 🧠 How it’s built (Design & Key Decisions)
+## 🔎 Quick Overview
 
-### Architecture at a glance
-- **Separation of concerns**: API owns data, auth, and business rules; MVC is a thin UI that calls the API.
-- **DTOs over entities**: Controllers expose DTOs, not EF entities.
-- **UTC everywhere**: database and UI use UTC to avoid timezone bugs.
-- **String enums**: JSON uses `JsonStringEnumConverter` for readability and to avoid numeric drift.
-
-### Why two projects?
-- Encourages **clean boundaries** (client <-> server)
-- Makes it easy to swap the UI (e.g., SPA later) or add mobile clients
-- Enables independent deployment and scaling
-
-### Reliability choices
-- **Full PUT** for task updates: avoids partial-update edge cases with `PATCH /status`.  
-- **Consistent overdue logic**: single rule reused across UI and API ensures the same behavior everywhere.
-- **Strict routes** for sharing: `/api/todolists/{listId}/shares/{shareId}` to keep ownership checks simple and auditable.
-
-### Security notes
-- **ASP.NET Identity** for membership management
-- **JWT** for API calls from MVC
-- Room for **role-based authorization** on endpoints (Owner/Editor checks already applied on sharing endpoints)
-- All public endpoints grouped under Swagger with auth support
+- Create accounts, sign in/out, reset password  
+- Create **lists**, add **tasks** in lists  
+- Assign tasks to users; **overdue** highlighting  
+- **Share** lists with roles (Viewer / Editor / Owner)  
+- Add **tags** and **comments** to tasks  
+- **Search** tasks (title), search **assigned** tasks with filters/sorting  
+- MVC ↔ API auth via **JWT** bearer tokens
 
 ---
 
-## 🧩 Tech Stack
-
-- **.NET 6** / ASP.NET Core (MVC + Web API)
-- **Entity Framework Core** (SQL Server)
-- **ASP.NET Identity** + **JWT**
-- **Razor** views, **HttpClient** services
-- **Swagger** for API docs
+## 📌 Table of Contents
+1. [Feature Set](#feature-set)
+2. [Architecture](#architecture)
+3. [Data Model](#data-model)
+4. [API Contracts](#api-contracts)
+5. [Project Structure](#project-structure)
+6. [Local Setup](#local-setup)
+7. [Using the App (Step by Step)](#using-the-app-step-by-step)
+8. [Quality & Conventions](#quality--conventions)
+9. [Diagnostics & Logging](#diagnostics--logging)
+10. [Security Notes](#security-notes)
+11. [Performance Notes](#performance-notes)
+12. [Accessibility & i18n](#accessibility--i18n)
+13. [Deployment](#deployment)
+14. [CI/CD (GitHub Actions)](#cicd-github-actions)
+15. [Backlog Status](#backlog-status)
+16. [Roadmap](#roadmap)
+17. [FAQ](#faq)
+18. [License](#license)
 
 ---
 
-## 📁 Project Structure
+## Feature Set
+
+### Accounts & Security
+- **Sign up / Sign in / Sign out**
+- **Password reset** (forgot password email flow)
+- **JWT** bearer tokens used by MVC when calling API
+- Role/claim ready (Owner/Editor enforced for shares)
+
+### Lists & Tasks
+- CRUD for **To-Do Lists**
+- CRUD for **Tasks** inside lists
+- **Task details** page
+- **Due dates** + **Overdue** highlighting (single rule used everywhere):
+
+## Screnshoots:
+  <img width="1895" height="913" alt="image" src="https://github.com/user-attachments/assets/a3a7f718-1a8e-4d10-9433-547e30a83843" />
+  <img width="1902" height="781" alt="image" src="https://github.com/user-attachments/assets/bd07f377-f295-4e31-930b-f408a95d62d1" />
+  <img width="1901" height="912" alt="image" src="https://github.com/user-attachments/assets/8e2659c6-5509-4416-9b68-788d0d86f447" />
+
 
