@@ -1,0 +1,101 @@
+@using TodoListApp.WebApp.Models
+@model PagedResult<TodoListWebApiModel>
+
+@{
+    ViewData["Title"] = "My Todo Lists";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="bi bi-list-check me-2"></i>@ViewData["Title"]
+    </h2>
+    <a class="btn btn-primary" asp-action="Create">
+        <i class="bi bi-plus-circle me-1"></i>New List
+    </a>
+</div>
+
+@if (Model.items?.Any() != true)
+{
+    <div class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted"></i>
+        <h4 class="text-muted mt-3">No lists yet</h4>
+        <p class="text-muted">Create your first todo list to get started</p>
+        <a class="btn btn-primary mt-2" asp-action="Create">
+            <i class="bi bi-plus-circle me-1"></i>Create Your First List
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var i in Model.items)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">@i.title</h5>
+                        <p class="card-text text-muted small">
+                            @if (!string.IsNullOrEmpty(i.description))
+                            {
+                                @i.description
+                            }
+                            else
+                            {
+                                <span class="fst-italic">No description</span>
+                            }
+                        </p>
+                        <div class="small text-muted mb-3">
+                            <i class="bi bi-calendar me-1"></i>Created @i.createdUtc.ToLocalTime().ToString("MMM dd, yyyy")
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <div class="d-flex flex-wrap gap-1">
+                            <a class="btn btn-sm btn-outline-primary flex-fill"
+                               asp-controller="TodoList"
+                               asp-action="Tasks"
+                               asp-route-listId="@i.id">
+                                <i class="bi bi-list-task me-1"></i>Tasks
+                            </a>
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@i.id">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-info" asp-action="Details" asp-route-id="@i.id">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@i.id">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    
+        var totalPages = (int)Math.Ceiling((double)Model.total / Math.Max(1, Model.pageSize));
+        var currentPage = Model.page;
+    
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-page="@(currentPage - 1)"
+                   asp-route-pageSize="@Model.pageSize">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page @currentPage of @totalPages</span>
+            </li>
+            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-page="@(currentPage + 1)"
+                   asp-route-pageSize="@Model.pageSize">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+}

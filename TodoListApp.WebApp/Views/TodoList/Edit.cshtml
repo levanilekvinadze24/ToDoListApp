@@ -1,0 +1,190 @@
+@model TodoListApp.WebApp.Models.TodoListEditVm
+
+<style>
+	/* Make Current Shares table wrap long values and avoid horizontal scroll */
+	.shares-section .table-responsive {
+		overflow-x: visible;
+	}
+
+	.shares-section .shares-table {
+		table-layout: fixed;
+		width: 100%;
+	}
+
+		.shares-section .shares-table th,
+		.shares-section .shares-table td {
+			white-space: normal;
+			word-break: break-word;
+			vertical-align: middle;
+		}
+
+	.shares-section .col-user {
+		width: 36%;
+	}
+
+	.shares-section .col-email {
+		width: 40%;
+	}
+
+	.shares-section .col-role {
+		width: 12%;
+	}
+
+	.shares-section .col-actions {
+		width: 12%;
+	}
+</style>
+
+<div class="container-fluid">
+	<div class="row g-4">
+		<!-- Left: Edit list -->
+		<div class="col-12 col-lg-6">
+			<div class="card shadow-sm border-0">
+				<div class="card-header bg-transparent border-0 py-3">
+					<h4 class="card-title mb-0">
+						<i class="bi bi-pencil-square me-2"></i>Edit Todo List
+					</h4>
+				</div>
+				<div class="card-body">
+					<form asp-action="Edit" method="post">
+						@Html.AntiForgeryToken()
+						<input type="hidden" asp-for="Id" />
+
+						<div class="mb-4">
+							<label asp-for="Title" class="form-label fw-semibold">List Title</label>
+							<input asp-for="Title" class="form-control form-control-lg" placeholder="Enter list title..." />
+							<span asp-validation-for="Title" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="Description" class="form-label fw-semibold">Description</label>
+							<textarea asp-for="Description" class="form-control" rows="4" placeholder="Add a description..."></textarea>
+							<span asp-validation-for="Description" class="text-danger small"></span>
+						</div>
+
+						<div class="d-flex gap-2 pt-3 border-top">
+							<button class="btn btn-primary px-4" type="submit">
+								<i class="bi bi-check-lg me-2"></i>Save Changes
+							</button>
+							<a class="btn btn-outline-secondary" asp-action="Index">
+								<i class="bi bi-arrow-left me-1"></i>Back to Lists
+							</a>
+							<a class="btn btn-outline-info ms-auto"
+							   asp-controller="TodoList"
+							   asp-action="Tasks"
+							   asp-route-listId="@Model.Id">
+								<i class="bi bi-list-task me-1"></i>View Tasks
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- Right: Sharing (owner-only UI) -->
+		<div class="col-12 col-lg-6">
+			@if (Model.CanManageShares)
+			{
+				<div class="card shadow-sm border-0">
+					<div class="card-header bg-transparent border-0 py-3">
+						<h4 class="card-title mb-0">
+							<i class="bi bi-people me-2"></i>Sharing Settings
+						</h4>
+						<p class="text-muted small mb-0 mt-1">Grant Viewer or Editor access to others</p>
+					</div>
+
+					<div class="card-body">
+						<!-- Add share -->
+						<form asp-action="AddShare" method="post" class="mb-4 p-3 bg-light rounded">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="listId" value="@Model.Id" />
+
+							<div class="mb-3">
+								<label class="form-label fw-semibold">User Email</label>
+								<input type="email" name="userEmail" class="form-control" placeholder="user@example.com" required />
+							</div>
+
+							<div class="row g-2">
+								<div class="col-md-6">
+									<label class="form-label fw-semibold">Role</label>
+									<select name="role" class="form-select">
+										<option value="Viewer">👀 Viewer (Read-only)</option>
+										<option value="Editor">✏️ Editor (Full Access)</option>
+									</select>
+								</div>
+								<div class="col-md-6 d-flex align-items-end">
+									<button class="btn btn-success w-100" type="submit">
+										<i class="bi bi-person-plus me-1"></i>Add Access
+									</button>
+								</div>
+							</div>
+						</form>
+
+						<!-- Existing shares list -->
+						<div class="shares-section">
+							<h6 class="fw-semibold mb-3">Current Shares</h6>
+							<div id="shares-root">
+								<div class="text-center text-muted py-4">
+									<i class="bi bi-people display-6"></i>
+									<p class="mt-2 mb-0">Loading shares...</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			}
+			else
+			{
+				<div class="card border-0 bg-light">
+					<div class="card-body text-center py-5">
+						<i class="bi bi-shield-lock display-4 text-muted"></i>
+						<h5 class="text-muted mt-3">Sharing Management</h5>
+						<p class="text-muted small">Only the list owner can view or manage sharing settings.</p>
+					</div>
+				</div>
+			}
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+
+	@if (Model.CanManageShares)
+	{
+		<script>
+			// Loads partial HTML from TodoListController.Shares(listId)
+			async function loadShares() {
+			  const hostUrl = '@Url.Action("Shares", "TodoList", new { listId = Model.Id })';
+			  try {
+				const resp = await fetch(hostUrl, { credentials: "same-origin" });
+				if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+				const html = await resp.text();
+				document.getElementById('shares-root').innerHTML = html;
+				bindDeleteForms(); // only delete; no role switching UI
+			  } catch (e) {
+				document.getElementById('shares-root').innerHTML =
+				  `<div class="alert alert-danger">Failed to load shares: ${e.message}</div>`;
+			  }
+			}
+
+			function bindDeleteForms() {
+			  document.querySelectorAll('form[data-share-delete]').forEach(f => {
+				f.addEventListener('submit', async (ev) => {
+				  ev.preventDefault();
+				  if (!confirm('Remove access for this user?')) return;
+				  const form = ev.currentTarget;
+				  await fetch(form.action, {
+					method: 'POST',
+					body: new FormData(form), // carries antiforgery token
+					credentials: "same-origin"
+				  });
+				  await loadShares(); // refresh table
+				});
+			  });
+			}
+
+			document.addEventListener('DOMContentLoaded', loadShares);
+		</script>
+	}
+}

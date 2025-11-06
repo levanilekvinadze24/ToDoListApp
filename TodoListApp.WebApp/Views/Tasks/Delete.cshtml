@@ -1,0 +1,119 @@
+@model TodoListApp.WebApp.Models.TaskWebApiModel
+@{
+	ViewData["Title"] = "Delete Task";
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-lg-6">
+			<div class="d-flex align-items-center mb-4">
+				<a class="btn btn-outline-secondary me-3"
+				   asp-controller="TodoList"
+				   asp-action="Tasks"
+				   asp-route-listId="@Model.todoListId">
+					<i class="bi bi-arrow-left"></i>
+				</a>
+				<h2 class="mb-0 text-danger">
+					<i class="bi bi-exclamation-triangle me-2"></i>@ViewData["Title"]
+				</h2>
+			</div>
+
+			<div class="card border-danger shadow-sm">
+				<div class="card-header bg-danger text-white">
+					<h4 class="card-title mb-0">Confirm Deletion</h4>
+				</div>
+				<div class="card-body">
+					<div class="alert alert-warning d-flex align-items-center">
+						<i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+						<div>
+							<strong>This action cannot be undone</strong>
+							<div class="small">The task will be permanently removed from the system.</div>
+						</div>
+					</div>
+
+					<div class="p-3 bg-light rounded mb-4">
+						<h5 class="fw-semibold mb-3">Task Details</h5>
+						<dl class="row mb-0">
+							<dt class="col-sm-3 text-muted">Title</dt>
+							<dd class="col-sm-9 fw-semibold">@Model.title</dd>
+
+							<dt class="col-sm-3 text-muted">Description</dt>
+							<dd class="col-sm-9">
+								@if (!string.IsNullOrEmpty(Model.description))
+								{
+									@Model.description
+								}
+								else
+								{
+									<span class="text-muted fst-italic">No description</span>
+								}
+							</dd>
+
+							<dt class="col-sm-3 text-muted">Due Date</dt>
+							<dd class="col-sm-9">
+								@if (Model.dueUtc.HasValue)
+								{
+									<div class="d-flex flex-column">
+										<span>@Model.dueUtc.Value.ToLocalTime().ToString("MMM dd, yyyy")</span>
+										<small class="text-muted">@Model.dueUtc.Value.ToLocalTime().ToString("HH:mm")</small>
+									</div>
+								}
+								else
+								{
+									<span class="text-muted fst-italic">No due date</span>
+								}
+							</dd>
+
+							<dt class="col-sm-3 text-muted">Status</dt>
+							<dd class="col-sm-9">
+								@if (Model.isCompleted)
+								{
+									<span class="badge bg-success">
+										<i class="bi bi-check-circle me-1"></i>Completed
+									</span>
+								}
+								else
+								{
+									<span class="badge bg-secondary">Active</span>
+								}
+							</dd>
+						</dl>
+					</div>
+
+					<form asp-controller="Tasks" asp-action="DeleteConfirmed" method="post">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="id" value="@Model.id" />
+						<input type="hidden" name="listId" value="@Model.todoListId" />
+
+						<div class="d-flex gap-2">
+							<button class="btn btn-danger flex-fill" type="submit" id="deleteBtn">
+								<i class="bi bi-trash me-1"></i>Delete Task
+							</button>
+							<a class="btn btn-outline-secondary"
+							   asp-controller="TodoList"
+							   asp-action="Tasks"
+							   asp-route-listId="@Model.todoListId">
+								<i class="bi bi-x-circle me-1"></i>Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const form = document.querySelector('form[method="post"]');
+			const btn = document.getElementById('deleteBtn');
+			if (form && btn) {
+				form.addEventListener('submit', function () {
+					btn.disabled = true;
+					btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Deleting...';
+				});
+			}
+		});
+	</script>
+}

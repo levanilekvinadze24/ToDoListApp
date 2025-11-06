@@ -1,0 +1,397 @@
+@model TodoListApp.WebApp.Models.SearchTasksFilterVm
+
+@{
+	ViewData["Title"] = "Search Tasks";
+}
+
+<div class="container-fluid">
+	<div class="d-flex align-items-center mb-4">
+		<a class="btn btn-outline-secondary me-3" asp-controller="Home" asp-action="Index">
+			<i class="bi bi-arrow-left"></i>
+		</a>
+		<h2 class="mb-0">
+			<i class="bi bi-search me-2"></i>@ViewData["Title"]
+		</h2>
+	</div>
+
+	<!-- Global Alerts -->
+	@if (TempData["Info"] != null)
+	{
+		<div class="alert alert-info alert-dismissible fade show d-flex align-items-center">
+			<i class="bi bi-info-circle me-2 fs-5"></i>
+			<div>@TempData["Info"]</div>
+			<button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+		</div>
+	}
+	@if (TempData["Error"] != null)
+	{
+		<div class="alert alert-danger alert-dismissible fade show d-flex align-items-center">
+			<i class="bi bi-exclamation-triangle me-2 fs-5"></i>
+			<div>@TempData["Error"]</div>
+			<button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+		</div>
+	}
+	@if (TempData["Ok"] != null)
+	{
+		<div class="alert alert-success alert-dismissible fade show d-flex align-items-center">
+			<i class="bi bi-check-circle me-2 fs-5"></i>
+			<div>@TempData["Ok"]</div>
+			<button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+		</div>
+	}
+
+	<!-- Search Filter Form -->
+	<div class="card shadow-sm border-0 mb-4">
+		<div class="card-header bg-transparent border-0 py-3">
+			<h4 class="card-title mb-0">
+				<i class="bi bi-funnel me-2"></i>Search Filters
+			</h4>
+			<p class="text-muted small mb-0 mt-1">Refine your task search with multiple criteria</p>
+		</div>
+		<div class="card-body">
+			<form method="post" asp-action="ApplyFilter">
+				<div class="row g-3">
+					<!-- Title and Assignee -->
+					<div class="col-md-6">
+						<div class="form-group">
+							<label asp-for="Title" class="form-label fw-semibold">Task Title</label>
+							<input asp-for="Title" class="form-control" placeholder="Enter task title keywords...">
+							<small class="form-text text-muted">Searches for partial matches in task titles</small>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label asp-for="AssigneeUserId" class="form-label fw-semibold">Assignee</label>
+							<input asp-for="AssigneeUserId" class="form-control" placeholder="Enter user ID or email...">
+							<small class="form-text text-muted">Leave empty to search all assigned tasks</small>
+						</div>
+					</div>
+
+					<!-- Created Date Range -->
+					<div class="col-12">
+						<hr class="my-2">
+						<h6 class="fw-semibold text-primary mb-3">
+							<i class="bi bi-calendar-plus me-1"></i>Creation Date Range
+						</h6>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label asp-for="CreatedAfter" class="form-label">Created After</label>
+							<input asp-for="CreatedAfter" type="datetime-local" class="form-control">
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label asp-for="CreatedBefore" class="form-label">Created Before</label>
+							<input asp-for="CreatedBefore" type="datetime-local" class="form-control">
+						</div>
+					</div>
+
+					<!-- Due Date Range -->
+					<div class="col-12">
+						<hr class="my-2">
+						<h6 class="fw-semibold text-primary mb-3">
+							<i class="bi bi-clock me-1"></i>Due Date Range
+						</h6>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label asp-for="DueAfter" class="form-label">Due After</label>
+							<input asp-for="DueAfter" type="datetime-local" class="form-control">
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="form-group">
+							<label asp-for="DueBefore" class="form-label">Due Before</label>
+							<input asp-for="DueBefore" type="datetime-local" class="form-control">
+						</div>
+					</div>
+
+					<!-- Action Buttons -->
+					<div class="col-12 pt-3 border-top">
+						<div class="d-flex gap-2 flex-wrap">
+							<button type="submit" class="btn btn-primary px-4">
+								<i class="bi bi-search me-2"></i>Search Tasks
+							</button>
+							<a asp-action="ClearFilter" class="btn btn-outline-secondary">
+								<i class="bi bi-arrow-clockwise me-1"></i>Clear Filters
+							</a>
+							<div class="ms-auto">
+								<a href="#search-results" class="btn btn-outline-info btn-sm">
+									<i class="bi bi-arrow-down me-1"></i>View Results
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Search Results -->
+	@if (Model.HasFilters)
+	{
+		<div class="card shadow-sm border-0" id="search-results">
+			<div class="card-header bg-transparent border-0 py-3">
+				<div class="d-flex justify-content-between align-items-center">
+					<h4 class="card-title mb-0">
+						<i class="bi bi-list-task me-2"></i>Search Results
+					</h4>
+					<span class="badge bg-primary fs-6">
+						@Model.Result.total task@(Model.Result.total == 1 ? "" : "s") found
+					</span>
+				</div>
+			</div>
+			<div class="card-body p-0">
+				@if (Model.Result.items.Any())
+				{
+					<div class="table-responsive">
+						<table class="table table-hover mb-0">
+							<thead class="table-light">
+								<tr>
+									<th class="ps-4">Task</th>
+									<th>Due Date</th>
+									<th>Status</th>
+									<th>Assignee</th>
+									<th class="text-end pe-4">Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+								@foreach (var task in Model.Result.items)
+								{
+									var isOverdue = task.dueUtc.HasValue && !task.isCompleted && task.dueUtc.Value < DateTime.UtcNow;
+									var dueSoon = task.dueUtc.HasValue && !task.isCompleted && task.dueUtc.Value < DateTime.UtcNow.AddDays(3);
+
+									<tr class="@(isOverdue ? "table-warning" : dueSoon ? "table-info" : "")">
+										<td class="ps-4">
+											<div class="d-flex align-items-center">
+												<div class="flex-grow-1">
+													<div class="fw-semibold">@task.title</div>
+													@if (!string.IsNullOrEmpty(task.description))
+													{
+														<div class="text-muted small text-truncate" style="max-width: 200px;">
+															@task.description
+														</div>
+													}
+												</div>
+												@if (isOverdue)
+												{
+													<span class="badge bg-warning ms-2" title="Overdue">
+														<i class="bi bi-exclamation-triangle me-1"></i>Overdue
+													</span>
+												}
+												else if (dueSoon)
+												{
+													<span class="badge bg-info ms-2" title="Due soon">
+														<i class="bi bi-clock me-1"></i>Due Soon
+													</span>
+												}
+											</div>
+										</td>
+										<td>
+											@if (task.dueUtc.HasValue)
+											{
+												<div class="d-flex flex-column">
+													<span class="fw-semibold" title="@task.dueUtc.Value.ToString("u")">
+														@task.dueUtc.Value.ToString("MMM dd, yyyy")
+													</span>
+													<small class="text-muted">@task.dueUtc.Value.ToString("HH:mm") UTC</small>
+												</div>
+											}
+											else
+											{
+												<span class="text-muted fst-italic">No due date</span>
+											}
+										</td>
+										<td>
+											@if (task.isCompleted)
+											{
+												<span class="badge bg-success">
+													<i class="bi bi-check-circle me-1"></i>Completed
+												</span>
+											}
+											else
+											{
+												<span class="badge bg-secondary">Active</span>
+											}
+										</td>
+										<td>
+											@if (!string.IsNullOrEmpty(task.assigneeUserId))
+											{
+												<div class="d-flex align-items-center">
+													<i class="bi bi-person me-1 text-muted"></i>
+													<span class="small">@task.assigneeUserId</span>
+												</div>
+											}
+											else
+											{
+												<span class="text-muted fst-italic small">Unassigned</span>
+											}
+										</td>
+										<td class="text-end pe-4">
+											<a asp-controller="Task" asp-action="Details" asp-route-id="@task.id"
+											   class="btn btn-sm btn-outline-primary"
+											   title="View task details">
+												<i class="bi bi-eye me-1"></i>View
+											</a>
+										</td>
+									</tr>
+								}
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Pagination -->
+					@if (Model.Result.total > Model.PageSize)
+					{
+						<div class="card-footer bg-transparent border-0">
+							<nav aria-label="Search results pagination">
+								@{
+									var totalPages = (int)Math.Ceiling((double)Model.Result.total / Model.PageSize);
+									var currentPage = Model.Page;
+								}
+								<ul class="pagination justify-content-center mb-0">
+									<li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+										<a class="page-link"
+										   asp-action="Index"
+										   asp-route-title="@Model.Title"
+										   asp-route-createdAfter="@Model.CreatedAfter?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-createdBefore="@Model.CreatedBefore?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-dueAfter="@Model.DueAfter?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-dueBefore="@Model.DueBefore?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-assigneeUserId="@Model.AssigneeUserId"
+										   asp-route-page="@(currentPage - 1)"
+										   asp-route-pageSize="@Model.PageSize">
+											<i class="bi bi-chevron-left me-1"></i>Previous
+										</a>
+									</li>
+
+									@for (int i = Math.Max(1, currentPage - 2); i <= Math.Min(totalPages, currentPage + 2); i++)
+									{
+										<li class="page-item @(i == currentPage ? "active" : "")">
+											<a class="page-link"
+											   asp-action="Index"
+											   asp-route-title="@Model.Title"
+											   asp-route-createdAfter="@Model.CreatedAfter?.ToString("yyyy-MM-ddTHH:mm")"
+											   asp-route-createdBefore="@Model.CreatedBefore?.ToString("yyyy-MM-ddTHH:mm")"
+											   asp-route-dueAfter="@Model.DueAfter?.ToString("yyyy-MM-ddTHH:mm")"
+											   asp-route-dueBefore="@Model.DueBefore?.ToString("yyyy-MM-ddTHH:mm")"
+											   asp-route-assigneeUserId="@Model.AssigneeUserId"
+											   asp-route-page="@i"
+											   asp-route-pageSize="@Model.PageSize">@i</a>
+										</li>
+									}
+
+									<li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+										<a class="page-link"
+										   asp-action="Index"
+										   asp-route-title="@Model.Title"
+										   asp-route-createdAfter="@Model.CreatedAfter?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-createdBefore="@Model.CreatedBefore?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-dueAfter="@Model.DueAfter?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-dueBefore="@Model.DueBefore?.ToString("yyyy-MM-ddTHH:mm")"
+										   asp-route-assigneeUserId="@Model.AssigneeUserId"
+										   asp-route-page="@(currentPage + 1)"
+										   asp-route-pageSize="@Model.PageSize">
+											Next<i class="bi bi-chevron-right ms-1"></i>
+										</a>
+									</li>
+								</ul>
+								<div class="text-center mt-2">
+									<small class="text-muted">Page @currentPage of @totalPages</small>
+								</div>
+							</nav>
+						</div>
+					}
+				}
+				else
+				{
+					<div class="text-center py-5">
+						<i class="bi bi-search display-1 text-muted"></i>
+						<h5 class="text-muted mt-3">No tasks found</h5>
+						<p class="text-muted">Try adjusting your search criteria to find more results.</p>
+						<a asp-action="ClearFilter" class="btn btn-outline-primary mt-2">
+							<i class="bi bi-arrow-clockwise me-1"></i>Clear Filters
+						</a>
+					</div>
+				}
+			</div>
+		</div>
+	}
+	else
+	{
+		<!-- Welcome/Help Section -->
+		<div class="card border-0 bg-light">
+			<div class="card-body text-center py-5">
+				<i class="bi bi-search display-1 text-primary"></i>
+				<h4 class="text-primary mt-3">Welcome to Task Search</h4>
+				<p class="text-muted mb-4">Use the search filters above to find specific tasks across all your lists.</p>
+
+				<div class="row g-3 text-start">
+					<div class="col-md-6">
+						<div class="d-flex">
+							<i class="bi bi-check-circle text-success me-2 mt-1"></i>
+							<div>
+								<strong>Search by Title</strong>
+								<p class="small text-muted mb-0">Find tasks containing specific keywords</p>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="d-flex">
+							<i class="bi bi-check-circle text-success me-2 mt-1"></i>
+							<div>
+								<strong>Filter by Dates</strong>
+								<p class="small text-muted mb-0">Search by creation or due date ranges</p>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="d-flex">
+							<i class="bi bi-check-circle text-success me-2 mt-1"></i>
+							<div>
+								<strong>Find by Assignee</strong>
+								<p class="small text-muted mb-0">Locate tasks assigned to specific users</p>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-6">
+						<div class="d-flex">
+							<i class="bi bi-check-circle text-success me-2 mt-1"></i>
+							<div>
+								<strong>Combine Filters</strong>
+								<p class="small text-muted mb-0">Use multiple criteria for precise results</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+</div>
+
+@section Scripts {
+	<script>
+		// Auto-dismiss alerts after 5 seconds
+		setTimeout(function() {
+			document.querySelectorAll('.alert-dismissible').forEach(function(alert) {
+				try {
+					bootstrap.Alert.getOrCreateInstance(alert).close();
+				} catch (e) {}
+			});
+		}, 5000);
+
+		// Smooth scroll to results
+		document.addEventListener('DOMContentLoaded', function() {
+			const resultsLink = document.querySelector('a[href="#search-results"]');
+			if (resultsLink) {
+				resultsLink.addEventListener('click', function(e) {
+					e.preventDefault();
+					document.getElementById('search-results').scrollIntoView({
+						behavior: 'smooth'
+					});
+				});
+			}
+		});
+	</script>
+}

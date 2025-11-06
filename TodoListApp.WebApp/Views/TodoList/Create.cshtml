@@ -1,0 +1,83 @@
+@model TodoListApp.WebApp.Models.TodoListCreateVm
+@{
+	ViewData["Title"] = "Create New List";
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-lg-6">
+			<div class="d-flex align-items-center mb-4">
+				<a class="btn btn-outline-secondary me-3" asp-action="Index">
+					<i class="bi bi-arrow-left"></i>
+				</a>
+				<h2 class="mb-0">
+					<i class="bi bi-plus-circle me-2"></i>@ViewData["Title"]
+				</h2>
+			</div>
+
+			<div class="card shadow-sm border-0">
+				<div class="card-header bg-transparent border-0 py-3">
+					<h4 class="card-title mb-0">List Information</h4>
+				</div>
+				<div class="card-body">
+					<form asp-action="Create" method="post">
+						@Html.AntiForgeryToken()
+
+						<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+						<div class="mb-4">
+							<label asp-for="Title" class="form-label fw-semibold">List Title</label>
+							<input asp-for="Title" class="form-control form-control-lg" placeholder="Enter a title for your list..." />
+							<span asp-validation-for="Title" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="Description" class="form-label fw-semibold">Description</label>
+							<textarea asp-for="Description" class="form-control" rows="4" placeholder="Add an optional description..."></textarea>
+							<span asp-validation-for="Description" class="text-danger small"></span>
+						</div>
+
+						<div class="d-flex gap-2 pt-3 border-top">
+							<button class="btn btn-primary px-4" type="submit" id="saveBtn">
+								<i class="bi bi-check-lg me-2"></i>Create List
+							</button>
+							<a class="btn btn-outline-secondary" asp-action="Index">
+								<i class="bi bi-arrow-left me-1"></i>Back to Lists
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Quick Tips -->
+			<div class="card border-0 bg-light mt-4">
+				<div class="card-body">
+					<h6 class="card-title">
+						<i class="bi bi-lightbulb me-2"></i>Quick Tips
+					</h6>
+					<ul class="list-unstyled small text-muted mb-0">
+						<li class="mb-1"><i class="bi bi-check me-1"></i>Use clear, descriptive titles</li>
+						<li class="mb-1"><i class="bi bi-check me-1"></i>Add descriptions to provide context</li>
+						<li><i class="bi bi-check me-1"></i>You can always edit these later</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const form = document.querySelector('form[method="post"]');
+			const btn = document.getElementById('saveBtn');
+			if (form && btn) {
+				form.addEventListener('submit', function () {
+					btn.disabled = true;
+					btn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Creating...';
+				});
+			}
+		});
+	</script>
+}

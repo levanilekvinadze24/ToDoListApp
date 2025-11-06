@@ -1,0 +1,203 @@
+@model TodoListApp.WebApp.Models.LoginVm
+@{
+	ViewData["Title"] = "Sign In";
+	var returnUrl = ViewBag.ReturnUrl as string ?? Model.ReturnUrl;
+
+	// Check for success messages
+	var successMessage = TempData["Success"] as string;
+	var errorMessage = TempData["Error"] as string;
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-md-6 col-lg-5">
+			<div class="card shadow-sm border-0">
+				<div class="card-header bg-transparent border-0 text-center py-4">
+					<i class="bi bi-person-circle display-4 text-primary mb-3"></i>
+					<h2 class="card-title mb-2">Welcome Back</h2>
+					<p class="text-muted mb-0">Sign in to your TodoListApp account</p>
+				</div>
+				<div class="card-body p-4">
+					<!-- Success Message -->
+					@if (!string.IsNullOrEmpty(successMessage))
+					{
+						<div class="alert alert-success alert-dismissible fade show" role="alert">
+							<i class="bi bi-check-circle me-2"></i>@successMessage
+							<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+					}
+
+					<!-- Error Message -->
+					@if (!string.IsNullOrEmpty(errorMessage))
+					{
+						<div class="alert alert-danger alert-dismissible fade show" role="alert">
+							<i class="bi bi-exclamation-triangle me-2"></i>@errorMessage
+							<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+						</div>
+					}
+
+					<form asp-action="Login" asp-controller="Account" method="post" asp-route-returnUrl="@returnUrl">
+						@Html.AntiForgeryToken()
+
+						<!-- Validation Summary -->
+						<div asp-validation-summary="ModelOnly" class="alert alert-danger">
+							<button type="button" class="btn-close float-end" data-bs-dismiss="alert"></button>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="UserNameOrEmail" class="form-label fw-semibold">Email Address</label>
+							<div class="input-group">
+								<span class="input-group-text bg-light border-end-0">
+									<i class="bi bi-envelope text-muted"></i>
+								</span>
+								<input asp-for="UserNameOrEmail" class="form-control border-start-0"
+									   autocomplete="email"
+									   placeholder="Enter your email address" />
+							</div>
+							<span asp-validation-for="UserNameOrEmail" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="Password" class="form-label fw-semibold">Password</label>
+							<div class="input-group">
+								<span class="input-group-text bg-light border-end-0">
+									<i class="bi bi-lock text-muted"></i>
+								</span>
+								<input asp-for="Password" type="password" class="form-control border-start-0"
+									   autocomplete="current-password"
+									   placeholder="Enter your password" />
+								<button class="btn btn-outline-secondary" type="button" id="togglePassword">
+									<i class="bi bi-eye"></i>
+								</button>
+							</div>
+							<span asp-validation-for="Password" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<div class="form-check">
+								<input asp-for="RememberMe" class="form-check-input" />
+								<label asp-for="RememberMe" class="form-check-label fw-semibold">
+									Remember me on this device
+								</label>
+							</div>
+						</div>
+
+						<div class="d-grid gap-2 mb-4">
+							<button class="btn btn-primary btn-lg" type="submit" id="loginButton">
+								<i class="bi bi-box-arrow-in-right me-2"></i>
+								<span id="loginText">Sign In</span>
+								<span id="loginSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+							</button>
+						</div>
+
+						<div class="text-center">
+							<div class="d-flex flex-column gap-2">
+								<a asp-action="Register" asp-controller="Account" class="btn btn-outline-success">
+									<i class="bi bi-person-plus me-1"></i>Create New Account
+								</a>
+								<a asp-action="ForgotPassword" asp-controller="Account" class="btn btn-link text-decoration-none">
+									<i class="bi bi-question-circle me-1"></i>Forgot Your Password?
+								</a>
+							</div>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Quick Features -->
+			<div class="card border-0 bg-light mt-4">
+				<div class="card-body text-center">
+					<h6 class="card-title mb-3">Why TodoListApp?</h6>
+					<div class="row g-2 text-start">
+						<div class="col-6">
+							<div class="d-flex align-items-center">
+								<i class="bi bi-check2 text-success me-2"></i>
+								<small>Task Management</small>
+							</div>
+						</div>
+						<div class="col-6">
+							<div class="d-flex align-items-center">
+								<i class="bi bi-check2 text-success me-2"></i>
+								<small>Team Collaboration</small>
+							</div>
+						</div>
+						<div class="col-6">
+							<div class="d-flex align-items-center">
+								<i class="bi bi-check2 text-success me-2"></i>
+								<small>Smart Search</small>
+							</div>
+						</div>
+						<div class="col-6">
+							<div class="d-flex align-items-center">
+								<i class="bi bi-check2 text-success me-2"></i>
+								<small>Secure & Private</small>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+
+	<script>
+		// Password visibility toggle
+		document.getElementById('togglePassword')?.addEventListener('click', function() {
+			const passwordInput = document.querySelector('input[type="password"]');
+			const icon = this.querySelector('i');
+
+			if (passwordInput.type === 'password') {
+				passwordInput.type = 'text';
+				icon.classList.remove('bi-eye');
+				icon.classList.add('bi-eye-slash');
+			} else {
+				passwordInput.type = 'password';
+				icon.classList.remove('bi-eye-slash');
+				icon.classList.add('bi-eye');
+			}
+		});
+
+		// Form submission loading state
+		document.querySelector('form')?.addEventListener('submit', function() {
+			const button = document.getElementById('loginButton');
+			const text = document.getElementById('loginText');
+			const spinner = document.getElementById('loginSpinner');
+
+			if (button && text && spinner) {
+				button.disabled = true;
+				text.classList.add('d-none');
+				spinner.classList.remove('d-none');
+			}
+		});
+
+		// Auto-remove alerts after 5 seconds
+		setTimeout(function() {
+			const alerts = document.querySelectorAll('.alert');
+			alerts.forEach(alert => {
+				const bsAlert = new bootstrap.Alert(alert);
+				bsAlert.close();
+			});
+		}, 5000);
+
+		// Clear validation errors when user starts typing
+		const inputs = document.querySelectorAll('input');
+		inputs.forEach(input => {
+			input.addEventListener('input', function() {
+				const fieldName = this.name;
+				const validationSpan = document.querySelector(`[data-valmsg-for="${fieldName}"]`);
+				if (validationSpan) {
+					validationSpan.innerHTML = '';
+				}
+
+				// Clear general validation summary
+				const validationSummary = document.querySelector('[asp-validation-summary="ModelOnly"]');
+				if (validationSummary && validationSummary.classList.contains('alert-danger')) {
+					validationSummary.style.display = 'none';
+				}
+			});
+		});
+	</script>
+}

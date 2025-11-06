@@ -1,0 +1,84 @@
+@model TodoListApp.WebApp.Models.RegisterVm
+@{
+	ViewData["Title"] = "Create Account";
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-md-7 col-lg-6">
+			<div class="card shadow-sm border-0">
+				<div class="card-header bg-transparent border-0 text-center py-4">
+					<i class="bi bi-person-plus display-4 text-success mb-3"></i>
+					<h2 class="card-title mb-2">Create Your Account</h2>
+					<p class="text-muted mb-0">Join TodoListApp to start organizing your tasks</p>
+				</div>
+				<div class="card-body p-4">
+					<form asp-action="Register" asp-controller="Account" method="post">
+						@Html.AntiForgeryToken()
+						<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+						<div class="mb-4">
+							<label asp-for="Email" class="form-label fw-semibold">Email Address</label>
+							<div class="input-group">
+								<span class="input-group-text bg-light border-end-0">
+									<i class="bi bi-envelope text-muted"></i>
+								</span>
+								<input asp-for="Email" class="form-control border-start-0" autocomplete="email" placeholder="your.email@example.com" />
+							</div>
+							<span asp-validation-for="Email" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="Password" class="form-label fw-semibold">Password</label>
+							<div class="input-group">
+								<span class="input-group-text bg-light border-end-0">
+									<i class="bi bi-lock text-muted"></i>
+								</span>
+								<input asp-for="Password" class="form-control border-start-0" autocomplete="new-password" placeholder="Create a strong password" />
+							</div>
+							<span asp-validation-for="Password" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="ConfirmPassword" class="form-label fw-semibold">Confirm Password</label>
+							<div class="input-group">
+								<span class="input-group-text bg-light border-end-0">
+									<i class="bi bi-lock-fill text-muted"></i>
+								</span>
+								<input asp-for="ConfirmPassword" class="form-control border-start-0" autocomplete="new-password" placeholder="Confirm your password" />
+							</div>
+							<span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+						</div>
+
+						<div class="d-grid gap-2">
+							<button class="btn btn-success btn-lg" type="submit">
+								<i class="bi bi-person-check me-2"></i>Create Account
+							</button>
+							<a asp-action="Login" asp-controller="Account" class="btn btn-outline-secondary">
+								<i class="bi bi-arrow-left me-1"></i>Back to Sign In
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Security Tips -->
+			<div class="card border-0 bg-light mt-4">
+				<div class="card-body">
+					<h6 class="card-title mb-3">
+						<i class="bi bi-shield-check me-2"></i>Password Tips
+					</h6>
+					<ul class="list-unstyled small text-muted mb-0">
+						<li class="mb-1"><i class="bi bi-check text-success me-1"></i>Use at least 8 characters</li>
+						<li class="mb-1"><i class="bi bi-check text-success me-1"></i>Include numbers and symbols</li>
+						<li><i class="bi bi-check text-success me-1"></i>Avoid common words or patterns</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

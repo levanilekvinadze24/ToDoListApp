@@ -1,0 +1,86 @@
+@model TodoListApp.WebApp.Models.TaskCreateVm
+@{
+	ViewData["Title"] = "Create New Task";
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-lg-8 col-xl-6">
+			<div class="d-flex align-items-center mb-4">
+				<a class="btn btn-outline-secondary me-3"
+				   asp-controller="TodoList" asp-action="Tasks" asp-route-listId="@Model.TodoListId">
+					<i class="bi bi-arrow-left"></i>
+				</a>
+				<h2 class="mb-0">Create New Task</h2>
+			</div>
+
+			<div class="card shadow-sm border-0">
+				<div class="card-body p-4">
+					<form asp-action="Create" method="post">
+						@Html.AntiForgeryToken()
+						<input type="hidden" asp-for="TodoListId" />
+
+						<div class="mb-4">
+							<label asp-for="Title" class="form-label fw-semibold">Task Title</label>
+							<input asp-for="Title" class="form-control form-control-lg" placeholder="What needs to be done?" />
+							<span asp-validation-for="Title" class="text-danger small"></span>
+						</div>
+
+						<div class="mb-4">
+							<label asp-for="Description" class="form-label fw-semibold">Description</label>
+							<textarea asp-for="Description" class="form-control" rows="4" placeholder="Add details about this task..."></textarea>
+							<span asp-validation-for="Description" class="text-danger small"></span>
+						</div>
+
+						<div class="row">
+							<div class="col-md-6">
+								<div class="mb-4">
+									<label asp-for="DueUtc" class="form-label fw-semibold">Due Date & Time</label>
+									<input asp-for="DueUtc" type="datetime-local" class="form-control" />
+									<small class="text-muted">
+										<i class="bi bi-info-circle me-1"></i>Will be stored as UTC
+									</small>
+									<span asp-validation-for="DueUtc" class="text-danger small"></span>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="mb-4">
+									<label asp-for="AssigneeUserId" class="form-label fw-semibold">Assignee</label>
+									<input asp-for="AssigneeUserId" class="form-control" placeholder="User ID or email" />
+								</div>
+							</div>
+						</div>
+
+						<div class="d-flex gap-2 pt-3 border-top">
+							<button class="btn btn-primary px-4" type="submit">
+								<i class="bi bi-plus-circle me-2"></i>Create Task
+							</button>
+							<a class="btn btn-outline-secondary"
+							   asp-controller="TodoList" asp-action="Tasks" asp-route-listId="@Model.TodoListId">
+								Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<!-- Quick Tips -->
+			<div class="card border-0 bg-light mt-4">
+				<div class="card-body">
+					<h6 class="card-title">
+						<i class="bi bi-lightbulb me-2"></i>Quick Tips
+					</h6>
+					<ul class="list-unstyled small text-muted mb-0">
+						<li><i class="bi bi-check me-1"></i>Add clear, descriptive titles</li>
+						<li><i class="bi bi-check me-1"></i>Set due dates to track deadlines</li>
+						<li><i class="bi bi-check me-1"></i>Assign tasks to team members</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

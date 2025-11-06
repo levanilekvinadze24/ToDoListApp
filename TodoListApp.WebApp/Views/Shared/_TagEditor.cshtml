@@ -1,0 +1,30 @@
+@model TodoListApp.WebApp.Models.TaskTagEditorVm
+<div class="mb-3">
+	<label class="form-label">Tags</label>
+	<div class="mb-2">
+		@if (Model.Tags?.Any() == true)
+		{
+			@foreach (var tag in Model.Tags)
+			{
+				<form class="d-inline" asp-controller="Tag" asp-action="Remove" method="post">
+					<input type="hidden" name="taskId" value="@Model.TaskId" />
+					<input type="hidden" name="tagId" value="@tag.Id" />
+					<span class="badge bg-secondary me-1">
+						@tag.Name
+						<button type="submit" class="btn btn-sm btn-link text-white ps-1" title="Remove">×</button>
+					</span>
+				</form>
+			}
+		}
+		else
+		{
+			<span class="text-muted">No tags yet.</span>
+		}
+	</div>
+
+	<form asp-controller="Tag" asp-action="Add" method="post" class="d-flex gap-2">
+		<input type="hidden" name="taskId" value="@Model.TaskId" />
+		<input name="tagName" class="form-control" placeholder="New tag..." />
+		<button class="btn btn-outline-primary" type="submit">Add</button>
+	</form>
+</div>

@@ -1,0 +1,91 @@
+@using TodoListApp.WebApp.Models
+@model TodoListWebApiModel
+
+@{
+	ViewData["Title"] = "Delete List";
+}
+
+<div class="container-fluid">
+	<div class="row justify-content-center">
+		<div class="col-lg-6">
+			<div class="d-flex align-items-center mb-4">
+				<a class="btn btn-outline-secondary me-3" asp-action="Index">
+					<i class="bi bi-arrow-left"></i>
+				</a>
+				<h2 class="mb-0 text-danger">
+					<i class="bi bi-exclamation-triangle me-2"></i>@ViewData["Title"]
+				</h2>
+			</div>
+
+			<div class="card border-danger shadow-sm">
+				<div class="card-header bg-danger text-white">
+					<h4 class="card-title mb-0">Confirm Deletion</h4>
+				</div>
+				<div class="card-body">
+					<div class="alert alert-warning d-flex align-items-center">
+						<i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+						<div>
+							<strong>Warning: This action cannot be undone</strong>
+							<div class="small">All tasks in this list will also be permanently deleted.</div>
+						</div>
+					</div>
+
+					<div class="p-3 bg-light rounded">
+						<dl class="row mb-0">
+							<dt class="col-sm-3">List Title</dt>
+							<dd class="col-sm-9 fw-semibold">@Model.title</dd>
+
+							<dt class="col-sm-3">Description</dt>
+							<dd class="col-sm-9">
+								@if (!string.IsNullOrEmpty(Model.description))
+								{
+									@Model.description
+								}
+								else
+								{
+									<span class="text-muted fst-italic">No description</span>
+								}
+							</dd>
+
+							<dt class="col-sm-3">Created</dt>
+							<dd class="col-sm-9">
+								<i class="bi bi-calendar me-1"></i>@Model.createdUtc.ToLocalTime().ToString("MMM dd, yyyy")
+							</dd>
+						</dl>
+					</div>
+				</div>
+				<div class="card-footer bg-transparent border-0">
+					<form asp-action="DeleteConfirmed" method="post">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="id" value="@Model.id" />
+
+						<div class="d-flex gap-2">
+							<button type="submit" class="btn btn-danger flex-fill" id="deleteBtn">
+								<i class="bi bi-trash me-1"></i>Delete List
+							</button>
+							<a asp-action="Index" class="btn btn-outline-secondary">
+								<i class="bi bi-x-circle me-1"></i>Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const form = document.querySelector('form[method="post"]');
+			const btn = document.getElementById('deleteBtn');
+			if (form && btn) {
+				form.addEventListener('submit', function () {
+					btn.disabled = true;
+					btn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Deleting...';
+				});
+			}
+		});
+	</script>
+}

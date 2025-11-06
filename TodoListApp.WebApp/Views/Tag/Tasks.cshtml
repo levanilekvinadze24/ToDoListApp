@@ -1,0 +1,106 @@
+@model TodoListApp.WebApp.Models.TaggedTasksVm
+@{
+    ViewData["Title"] = $"Tasks tagged '{Model.TagName}'";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a class="btn btn-outline-secondary btn-sm mb-2" asp-controller="Tag" asp-action="Index">
+            <i class="bi bi-arrow-left"></i> All Tags
+        </a>
+        <h2 class="mb-0">
+            <i class="bi bi-tag-fill text-primary"></i> @Model.TagName
+        </h2>
+        <p class="text-muted mt-1">Tasks filtered by this tag</p>
+    </div>
+    <span class="badge bg-primary fs-6">@Model.Result.total task@(Model.Result.total == 1 ? "" : "s")</span>
+</div>
+
+@if (Model.Result.items?.Any() != true)
+{
+    <div class="text-center py-5">
+        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
+        <p class="text-muted mt-3">No tasks found with this tag</p>
+        <p class="text-muted small">Try adding this tag to some tasks</p>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var task in Model.Result.items)
+        {
+            var overdue = task.dueUtc.HasValue && !task.isCompleted && task.dueUtc.Value < DateTime.UtcNow;
+            var dueSoon = task.dueUtc.HasValue && !task.isCompleted && task.dueUtc.Value < DateTime.UtcNow.AddDays(3);
+            
+            <div class="col-12">
+                <div class="card shadow-sm border-0 @(overdue ? "border-danger" : dueSoon ? "border-warning" : "")">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-1">
+                                    @task.title
+                                    @if (task.isCompleted)
+                                    {
+                                        <span class="badge bg-success ms-2"><i class="bi bi-check-circle"></i> Completed</span>
+                                    }
+                                    else if (overdue)
+                                    {
+                                        <span class="badge bg-danger ms-2"><i class="bi bi-exclamation-triangle"></i> Overdue</span>
+                                    }
+                                    else if (dueSoon)
+                                    {
+                                        <span class="badge bg-warning ms-2"><i class="bi bi-clock"></i> Due Soon</span>
+                                    }
+                                </h5>
+                                
+                                @if (!string.IsNullOrWhiteSpace(task.description))
+                                {
+                                    <p class="card-text text-muted mb-2">@task.description</p>
+                                }
+                                
+                                <div class="d-flex gap-3 text-muted small">
+                                    @if (task.dueUtc.HasValue)
+                                    {
+                                        <span><i class="bi bi-calendar me-1"></i> @task.dueUtc.Value.ToString("MMM dd, yyyy")</span>
+                                    }
+                                    <span><i class="bi bi-list-check me-1"></i> List #@task.todoListId</span>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <a class="btn btn-outline-primary btn-sm" 
+                                   asp-controller="Task" 
+                                   asp-action="Details" 
+                                   asp-route-id="@task.id">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-4">
+        @{
+            var totalPages = (int)Math.Ceiling((double)Model.Result.total / Model.Result.pageSize);
+            var page = Model.Page;
+        }
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-route-tagId="@Model.TagId" asp-route-page="@(page-1)" asp-route-pageSize="@Model.PageSize">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Page page of @totalPages</span>
+            </li>
+            <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                <a class="page-link" asp-route-tagId="@Model.TagId" asp-route-page="@(page+1)" asp-route-pageSize="@Model.PageSize">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+}

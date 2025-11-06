@@ -1,0 +1,369 @@
+@using TodoListApp.WebApp.Models
+@model AssignedTasksFilterVm
+
+@{
+	ViewData["Title"] = "Assigned Tasks";
+	var r = Model.Result;
+	var totalPages = (int)Math.Ceiling((double)r.total / Math.Max(1, r.pageSize));
+
+	// Client-side touch-up for "Due" sorting: no-due-last. მხოლოდ მიმდინარე გვერდზე მუშაობს.
+	IEnumerable<TaskWebApiModel> rows = r.items;
+	if (string.Equals(Model.SortBy, "dueUtc", StringComparison.OrdinalIgnoreCase))
+	{
+		Func<TaskWebApiModel, DateTime> key = x => x.dueUtc ?? DateTime.MaxValue;
+		rows = Model.Desc ? rows.OrderByDescending(key) : rows.OrderBy(key);
+	}
+}
+
+<div class="container-fluid">
+	<div class="d-flex align-items-center mb-4">
+		<a class="btn btn-outline-secondary me-3" asp-controller="Home" asp-action="Index">
+			<i class="bi bi-arrow-left"></i>
+		</a>
+		<h2 class="mb-0">
+			<i class="bi bi-person-check me-2"></i>@ViewData["Title"]
+		</h2>
+		@if (r.total > 0)
+		{
+			<span class="badge bg-primary fs-6 ms-3">@r.total task@(r.total == 1 ? "" : "s")</span>
+		}
+	</div>
+
+	<!-- Search & Filter Card -->
+	<div class="card shadow-sm border-0 mb-4">
+		<div class="card-header bg-transparent border-0 py-3">
+			<h4 class="card-title mb-0">
+				<i class="bi bi-funnel me-2"></i>Filter Tasks
+			</h4>
+			<p class="text-muted small mb-0 mt-1">Refine your assigned tasks view</p>
+		</div>
+		<div class="card-body">
+			<form method="get" class="row g-3">
+				<input type="hidden" name="fromFilter" value="true" />
+
+				<div class="col-md-3">
+					<label class="form-label fw-semibold">Assignee</label>
+					<input name="assigneeUserId" value="@Model.AssigneeUserId" class="form-control" placeholder="User ID or email" />
+				</div>
+
+				<div class="col-md-2">
+					<label class="form-label fw-semibold">Status</label>
+					<select name="isCompleted" class="form-select">
+						<option value="" selected="@(Model.IsCompleted is null)">All Tasks</option>
+						<option value="false" selected="@(Model.IsCompleted == false)">📋 Active</option>
+						<option value="true" selected="@(Model.IsCompleted == true)">✅ Completed</option>
+					</select>
+				</div>
+
+				<div class="col-md-2">
+					<label class="form-label fw-semibold">Due After</label>
+					<input type="datetime-local" name="dueAfter"
+						   value="@(Model.DueAfter?.ToLocalTime().ToString("yyyy-MM-ddTHH:mm") ?? "")"
+						   class="form-control" />
+				</div>
+
+				<div class="col-md-2">
+					<label class="form-label fw-semibold">Due Before</label>
+					<input type="datetime-local" name="dueBefore"
+						   value="@(Model.DueBefore?.ToLocalTime().ToString("yyyy-MM-ddTHH:mm") ?? "")"
+						   class="form-control" />
+				</div>
+
+				<div class="col-md-3">
+					<label class="form-label fw-semibold">Sort By</label>
+					<select name="sortBy" class="form-select">
+						<option value="dueUtc" selected="@(Model.SortBy=="dueUtc")">⏰ Due Date</option>
+						<option value="title" selected="@(Model.SortBy=="title")">📝 Title</option>
+						<option value="createdUtc" selected="@(Model.SortBy=="createdUtc")">📅 Created Date</option>
+					</select>
+				</div>
+
+				<div class="col-md-6">
+					<div class="form-check mt-4">
+						<input type="checkbox" name="desc" value="true" class="form-check-input" @(Model.Desc ? "checked" : "") />
+						<label class="form-check-label fw-semibold">Descending Order</label>
+					</div>
+				</div>
+
+				<div class="col-md-6">
+					<div class="form-check mt-4">
+						<input type="checkbox" name="onlyOverdue" value="true" class="form-check-input" @(Model.OnlyOverdue ? "checked" : "") />
+						<label class="form-check-label fw-semibold">Show Only Overdue</label>
+					</div>
+				</div>
+
+				<div class="col-12 pt-3 border-top">
+					<div class="d-flex gap-2 flex-wrap">
+						<button class="btn btn-primary px-4">
+							<i class="bi bi-search me-2"></i>Apply Filters
+						</button>
+						<a asp-action="Index" class="btn btn-outline-secondary">
+							<i class="bi bi-arrow-clockwise me-1"></i>Reset
+						</a>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	@if (r.items.Count == 0)
+	{
+		<div class="card border-0 bg-light">
+			<div class="card-body text-center py-5">
+				<i class="bi bi-inbox display-1 text-muted"></i>
+				<h4 class="text-muted mt-3">No tasks found</h4>
+				<p class="text-muted">Try adjusting your filters to see more results.</p>
+				<a asp-action="Index" class="btn btn-outline-primary mt-2">
+					<i class="bi bi-arrow-clockwise me-1"></i>Clear Filters
+				</a>
+			</div>
+		</div>
+	}
+	else
+	{
+		<!-- Results Card -->
+		<div class="card shadow-sm border-0">
+			<div class="card-header bg-transparent border-0 py-3">
+				<h4 class="card-title mb-0">
+					<i class="bi bi-list-task me-2"></i>Assigned Tasks
+				</h4>
+			</div>
+			<div class="card-body p-0">
+				<div class="table-responsive">
+					<table class="table table-hover mb-0">
+						<thead class="table-light">
+							<tr>
+								<th class="ps-4">Task Details</th>
+								<th>Due Date</th>
+								<th>Status</th>
+								<th>List ID</th>
+								<th class="text-end pe-4">Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							@foreach (var t in rows)
+							{
+								var overdue = t.dueUtc.HasValue && !t.isCompleted && t.dueUtc.Value < DateTime.UtcNow;
+								var dueSoon = t.dueUtc.HasValue && !t.isCompleted && t.dueUtc.Value < DateTime.UtcNow.AddDays(3);
+
+								<tr class="@(overdue ? "table-warning" : dueSoon ? "table-info" : "")">
+									<td class="ps-4">
+										<div class="d-flex align-items-start">
+											<div class="flex-grow-1">
+												<div class="fw-semibold">@t.title</div>
+												@if (!string.IsNullOrEmpty(t.description))
+												{
+													<div class="text-muted small text-truncate" style="max-width: 250px;">
+														@t.description
+													</div>
+												}
+											</div>
+											<div class="ms-2">
+												@if (t.isCompleted)
+												{
+													<span class="badge bg-success">
+														<i class="bi bi-check-circle me-1"></i>Completed
+													</span>
+												}
+												else if (overdue)
+												{
+													<span class="badge bg-warning text-dark">
+														<i class="bi bi-exclamation-triangle me-1"></i>Overdue
+													</span>
+												}
+												else if (dueSoon)
+												{
+													<span class="badge bg-info">
+														<i class="bi bi-clock me-1"></i>Due Soon
+													</span>
+												}
+											</div>
+										</div>
+									</td>
+									<td>
+										@if (t.dueUtc.HasValue)
+										{
+											<div class="d-flex flex-column">
+												<span class="fw-semibold" title="@t.dueUtc.Value.ToString("u")">
+													@t.dueUtc.Value.ToString("MMM dd, yyyy")
+												</span>
+												<small class="text-muted">@t.dueUtc.Value.ToString("HH:mm") UTC</small>
+											</div>
+										}
+										else
+										{
+											<span class="text-muted fst-italic">No due date</span>
+										}
+									</td>
+									<td>
+										@if (t.isCompleted)
+										{
+											<span class="badge bg-success">
+												<i class="bi bi-check-circle me-1"></i>Done
+											</span>
+										}
+										else
+										{
+											<span class="badge bg-secondary">Active</span>
+										}
+									</td>
+									<td>
+										<span class="badge bg-light text-dark border">#@t.todoListId</span>
+									</td>
+									<td class="text-end pe-4">
+										<div class="d-flex gap-1 justify-content-end">
+											@Html.AntiForgeryToken()
+											<button type="button"
+													class="btn btn-sm @(t.isCompleted ? "btn-outline-warning" : "btn-outline-success")"
+													onclick="toggleTaskStatus(@t.id, @t.isCompleted.ToString().ToLower())"
+													title="@(t.isCompleted ? "Mark as active" : "Mark as completed")">
+												@if (t.isCompleted)
+												{
+													<i class="bi bi-arrow-counterclockwise me-1"></i>
+													<text>Reopen</text>
+												}
+												else
+												{
+													<i class="bi bi-check-lg me-1"></i>
+													<text>Complete</text>
+												}
+											</button>
+											<a class="btn btn-sm btn-outline-primary"
+											   asp-controller="Task" asp-action="Details" asp-route-id="@t.id"
+											   title="View task details">
+												<i class="bi bi-eye"></i>
+											</a>
+										</div>
+									</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Pagination -->
+				@if (totalPages > 1)
+				{
+					<div class="card-footer bg-transparent border-0">
+						<nav aria-label="Assigned tasks pagination">
+							<ul class="pagination justify-content-center mb-0">
+								<li class="page-item @(r.page <= 1 ? "disabled" : "")">
+									<a class="page-link"
+									   asp-action="Index"
+									   asp-route-assigneeUserId="@Model.AssigneeUserId"
+									   asp-route-isCompleted="@(Model.IsCompleted?.ToString()?.ToLowerInvariant())"
+									   asp-route-dueAfter="@(Model.DueAfter?.ToString("o"))"
+									   asp-route-dueBefore="@(Model.DueBefore?.ToString("o"))"
+									   asp-route-sortBy="@Model.SortBy"
+									   asp-route-desc="@Model.Desc"
+									   asp-route-onlyOverdue="@Model.OnlyOverdue"
+									   asp-route-fromFilter="true"
+									   asp-route-page="@(Math.Max(1, r.page - 1))"
+									   asp-route-pageSize="@r.pageSize">
+										<i class="bi bi-chevron-left me-1"></i>Previous
+									</a>
+								</li>
+
+								@for (int i = Math.Max(1, r.page - 2); i <= Math.Min(totalPages, r.page + 2); i++)
+								{
+									<li class="page-item @(i == r.page ? "active" : "")">
+										<a class="page-link"
+										   asp-action="Index"
+										   asp-route-assigneeUserId="@Model.AssigneeUserId"
+										   asp-route-isCompleted="@(Model.IsCompleted?.ToString()?.ToLowerInvariant())"
+										   asp-route-dueAfter="@(Model.DueAfter?.ToString("o"))"
+										   asp-route-dueBefore="@(Model.DueBefore?.ToString("o"))"
+										   asp-route-sortBy="@Model.SortBy"
+										   asp-route-desc="@Model.Desc"
+										   asp-route-onlyOverdue="@Model.OnlyOverdue"
+										   asp-route-fromFilter="true"
+										   asp-route-page="@i"
+										   asp-route-pageSize="@r.pageSize">@i</a>
+									</li>
+								}
+
+								<li class="page-item @((r.page >= totalPages && totalPages > 0) ? "disabled" : "")">
+									<a class="page-link"
+									   asp-action="Index"
+									   asp-route-assigneeUserId="@Model.AssigneeUserId"
+									   asp-route-isCompleted="@(Model.IsCompleted?.ToString()?.ToLowerInvariant())"
+									   asp-route-dueAfter="@(Model.DueAfter?.ToString("o"))"
+									   asp-route-dueBefore="@(Model.DueBefore?.ToString("o"))"
+									   asp-route-sortBy="@Model.SortBy"
+									   asp-route-desc="@Model.Desc"
+									   asp-route-onlyOverdue="@Model.OnlyOverdue"
+									   asp-route-fromFilter="true"
+									   asp-route-page="@((totalPages==0) ? 1 : Math.Min(totalPages, r.page + 1))"
+									   asp-route-pageSize="@r.pageSize">
+										Next<i class="bi bi-chevron-right ms-1"></i>
+									</a>
+								</li>
+							</ul>
+							<div class="text-center mt-2">
+								<small class="text-muted">Page @r.page of @Math.Max(totalPages, 1) • @r.total total tasks</small>
+							</div>
+						</nav>
+					</div>
+				}
+			</div>
+		</div>
+	}
+</div>
+
+<!-- Add this JavaScript for instant status updates -->
+<script>
+	function toggleTaskStatus(taskId, isCurrentlyCompleted) {
+		const newStatus = !isCurrentlyCompleted;
+		const button = event.target;
+
+		// Show loading state
+		const originalText = button.innerHTML;
+		button.disabled = true;
+		button.innerHTML = '<i class="bi bi-hourglass-split me-1"></i>Updating...';
+
+		// Call the API
+		fetch(`/Assigned/Toggle?id=${taskId}&isCompleted=${newStatus}`, {
+			method: 'POST',
+			headers: {
+				'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+			}
+		})
+		.then(response => {
+			if (response.ok) {
+				// Success - reload the page to show updated status
+				location.reload();
+			} else {
+				// Error - reset button
+				button.innerHTML = '<i class="bi bi-x-circle me-1"></i>Failed!';
+				button.classList.remove('btn-outline-success', 'btn-outline-warning');
+				button.classList.add('btn-danger');
+				setTimeout(() => {
+					button.innerHTML = originalText;
+					button.classList.remove('btn-danger');
+					button.classList.add(isCurrentlyCompleted ? 'btn-outline-warning' : 'btn-outline-success');
+					button.disabled = false;
+				}, 2000);
+			}
+		})
+		.catch(error => {
+			// Network error - reset button
+			button.innerHTML = '<i class="bi bi-wifi-off me-1"></i>Network Error!';
+			button.classList.remove('btn-outline-success', 'btn-outline-warning');
+			button.classList.add('btn-danger');
+			setTimeout(() => {
+				button.innerHTML = originalText;
+				button.classList.remove('btn-danger');
+				button.classList.add(isCurrentlyCompleted ? 'btn-outline-warning' : 'btn-outline-success');
+				button.disabled = false;
+			}, 2000);
+		});
+	}
+
+	// Auto-focus on first filter input
+	document.addEventListener('DOMContentLoaded', function() {
+		const firstInput = document.querySelector('input[name="assigneeUserId"]');
+		if (firstInput && !firstInput.value) {
+			firstInput.focus();
+		}
+	});
+</script>
